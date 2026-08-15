@@ -1,0 +1,52 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Containerfile
+
+    container_name: seo-web-scraper-api
+
+    ports:
+      - "8000:8000"
+
+    env_file:
+      - .env
+
+    volumes:
+      # FastAPI source code
+      - ./app:/code/app
+
+      # SEO knowledge files used by RAG ingestion
+      - ./knowledge:/code/knowledge:ro
+
+      - ./tests:/code/tests
+
+    depends_on:
+      - qdrant
+
+    command:
+      [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--reload"
+      ]
+
+  qdrant:
+    image: qdrant/qdrant
+
+    container_name: seo-qdrant
+
+    ports:
+      - "6333:6333"
+
+    volumes:
+      # Persist vectors even after the container stops
+      - qdrant_storage:/qdrant/storage
+
+
+volumes:
+  qdrant_storage:

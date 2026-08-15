@@ -1,0 +1,7 @@
+fastapi[standard]
+httpx
+beautifulsoup4
+lxml
+pydantic-settings
+qdrant-client
+pytest
